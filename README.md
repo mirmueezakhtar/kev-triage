@@ -26,7 +26,19 @@ The second one has only CVSS 7.5. With "9 and more first" it would wait.
 pip install git+https://github.com/mirmueezakhtar/kev-triage
 ```
 
-No other libraries are needed.
+Or download [kev-triage.pyz](https://github.com/mirmueezakhtar/kev-triage/releases/latest) and start it with `python kev-triage.pyz`. This one file is the whole program. It needs Python 3.10 or newer and no other libraries.
+
+## Dashboard
+
+```bash
+kev-triage ui
+```
+
+![The dashboard of kev-triage](docs/dashboard.png)
+
+Choose the scan, say which systems are open to the internet and save the plan for printing. **Look up a CVE** tells you if something from the news is really attacked.
+
+The page runs on your computer, and only your computer can open it.
 
 ## Use
 
@@ -78,6 +90,19 @@ The example uses EPSS values of 2026-12-22 (`examples/epss-2026-12-22.csv`), so 
 - Only CVE numbers are used. Findings that have only another number, like GHSA, are left out.
 - It does not know if the vulnerable code is really used in your program.
 - "Fixed version" comes from the scanner. Test the update.
+
+## GitHub Action
+
+```yaml
+- run: trivy image -f json -o scan.json my-app:1.0
+- uses: mirmueezakhtar/kev-triage@v1.1.0
+  with:
+    scan: scan.json
+    assets: assets.csv
+    fail-on: 1
+```
+
+The result is also shown on the summary page of the run.
 
 ## Tests
 
