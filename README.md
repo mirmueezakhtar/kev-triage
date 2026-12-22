@@ -26,7 +26,7 @@ The second one has only CVSS 7.5. With "9 and more first" it would wait.
 pip install git+https://github.com/mirmueezakhtar/kev-triage
 ```
 
-Or download [kev-triage.pyz](https://github.com/mirmueezakhtar/kev-triage/releases/latest) and start it with `python kev-triage.pyz`. This one file is the whole program. It needs Python 3.10 or newer and no other libraries.
+Every [release](https://github.com/mirmueezakhtar/kev-triage/releases) also has the whole program as one file. Start it with `python kev-triage.pyz`. It needs Python 3.10 or newer and no other libraries.
 
 ## Dashboard
 
@@ -95,7 +95,7 @@ The example uses EPSS values of 2026-12-22 (`examples/epss-2026-12-22.csv`), so 
 
 ```yaml
 - run: trivy image -f json -o scan.json my-app:1.0
-- uses: mirmueezakhtar/kev-triage@v1.1.0
+- uses: mirmueezakhtar/kev-triage@main
   with:
     scan: scan.json
     assets: assets.csv
