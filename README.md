@@ -4,6 +4,8 @@
 
 A scanner finds hundreds of vulnerabilities. This tool says which ones to fix first: those that attackers really use, on systems they can reach.
 
+![The dashboard of kev-triage](docs/demo.gif)
+
 **Why?** Teams are too slow because they start at the wrong end. In the Verizon DBIR 2026, only 26% of the vulnerabilities that are known to be attacked were fully fixed, after 38% the year before ([SC Media](https://www.scworld.com/news/verizon-dbir-2026-vulnerability-exploits-top-initial-access-as-patching-coverage-falls)). CVSS says how bad a hole could be, not if anybody uses it.
 
 ```
@@ -20,6 +22,17 @@ NOW  (until 2026-12-26, 2 findings)
 
 The second one has only CVSS 7.5. With "9 and more first" it would wait.
 
+## Features
+
+- Reads the results of Trivy, Grype, SARIF and any CSV with CVE numbers
+- Checks each finding against the CISA list of attacked vulnerabilities and the EPSS forecast
+- Looks at your systems: open to the internet, important, or internal
+- Sorts everything into four groups with a date and a reason
+- Groups by update, because one new version often closes many holes
+- Plan to print, CSV, JSON and a GitHub Action
+
+**Who is it for?** Teams with more findings than time, and students who learn vulnerability management.
+
 ## Install
 
 ```bash
@@ -34,20 +47,40 @@ Every [release](https://github.com/mirmueezakhtar/kev-triage/releases) also has 
 kev-triage ui
 ```
 
-![The dashboard of kev-triage](docs/demo.gif)
-
-<details>
-<summary>Dark colors and phone</summary>
-
-![Dark colors](docs/dark.png)
-
-<img src="docs/phone.png" width="300" alt="On a phone">
-
-</details>
-
 Choose the scan, say which systems are open to the internet and save the plan for printing. **Look up a CVE** tells you if something from the news is really attacked.
 
 The page runs on your computer, and only your computer can open it.
+
+## Screenshots
+
+### Patch plan
+
+The chart shows why a high CVSS alone is a bad reason to hurry: what attackers use is on the right. Below, a board with four columns says what to do and until when.
+
+![Patch plan](docs/screen-plan.png)
+
+### Look up a CVE
+
+Paste a number or a whole article and see if the vulnerability is really attacked.
+
+![Look up a CVE](docs/screen-cve.png)
+
+### Dark colors and phone
+
+<img src="docs/dark.png" width="640" alt="Dark colors"> <img src="docs/phone.png" width="190" alt="On a phone">
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Scan result] --> D[Look at each CVE]
+  B[CISA KEV and EPSS] --> D
+  C[Your systems] --> D
+  D --> E[Now, 3 days]
+  D --> F[This week, 7 days]
+  D --> G[This month, 30 days]
+  D --> H[Normal updates, 90 days]
+```
 
 ## Use
 
