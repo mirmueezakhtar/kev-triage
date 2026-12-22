@@ -15,15 +15,15 @@ from .rank import DAYS, NAMES, Ranked, actions, chance, compare, rank, read_asse
 from .webapp import UserError, uploads
 
 APP = {
-    "name": "kev-triage", "accent": ["#2f5a1f", "#a3d48c"],
+    "name": "kev-triage", "colors": ["#2f7033", "#9fd89c", "#1c4720"], "icon": "target",
     "about": "A scanner finds hundreds of vulnerabilities. This shows the few to fix first: those that attackers really use.",
     "foot": "Only CVE numbers are sent, to FIRST for the EPSS value. Names of your systems stay here.",
     "tabs": [
-        {"id": "plan", "label": "Patch plan", "text": "Choose the result of your scanner.", "button": "Make patch plan", "example": True,
+        {"id": "plan", "icon": "plan", "title": "Patch plan", "looks": [["target", "On the CISA list of attacked vulnerabilities"], ["warn", "Used by ransomware groups"], ["pulse", "Chance of attacks in the next 30 days"], ["globe", "Reachable from the internet"]], "label": "Patch plan", "text": "Choose the result of your scanner.", "button": "Make patch plan", "example": True,
          "fields": [{"name": "files", "type": "files", "many": True, "label": "Scan results", "hint": "Trivy or Grype as JSON, SARIF, or a CSV with CVE numbers"},
                     {"name": "assets", "type": "area", "rows": 5, "label": "Your systems", "hint": "Name, internet or internal, and yes if important. Stars are allowed", "value": "web-*,internet,yes\ndb-*,internal,yes\n*,internal,"}],
          "empty": ["What has to be fixed this week?", "Every finding is checked against the CISA list of attacked vulnerabilities and the EPSS forecast."]},
-        {"id": "cve", "label": "Look up a CVE", "text": "You read about a vulnerability in the news and want to know if it matters.", "button": "Look up", "example": True,
+        {"id": "cve", "icon": "search", "title": "Look up a CVE", "label": "Look up a CVE", "text": "You read about a vulnerability in the news and want to know if it matters.", "button": "Look up", "example": True,
          "fields": [{"name": "text", "type": "area", "rows": 5, "label": "CVE numbers", "hint": "Any text that has CVE numbers in it", "placeholder": "CVE-2021-44228"}],
          "empty": ["Is it being attacked?", "Paste one number or a whole article."]},
     ],
@@ -56,8 +56,23 @@ def _plan(findings: list[Finding], assets: list) -> dict:
             groups.append({"title": f"{WORD[g]}", "note": f"until {min(r.due for r in ranked if r.group == g)}, {len(items)} updates", "items": items})
     title = f"{count[1]} to fix now" if count[1] else f"{count[2]} to fix this week" if count[2] else "Nothing urgent"
     return {"verdict": {"level": "bad" if count[1] else "warn" if count[2] else "good", "title": title, "text": cli.summary(ranked) + "".join(f" Note: {n}." for n in feeds.notes)},
-            "stats": [[count[g], WORD[g].lower()] for g in NAMES], "groups": groups,
-            "downloads": [{"label": "plan to print", "name": "patch-plan.html", "text": cli.html_report(ranked, feeds.kev_version)}, {"label": "as CSV", "name": "findings.csv", "text": "\ufeff" + cli.csv_report(ranked)}]}
+            "stats": [[count[g], WORD[g].lower()] for g in NAMES], "visual": _map(ranked), "groups": groups,
+            "downloads": [{"label": "Save plan to print", "name": "patch-plan.html", "text": cli.html_report(ranked, feeds.kev_version)}, {"label": "Save as CSV", "name": "findings.csv", "text": "\ufeff" + cli.csv_report(ranked)}]}
+
+
+def _map(ranked: list[Ranked]) -> dict | None:
+    """CVSS against the chance of attacks. Shows why a high CVSS alone is a bad reason to hurry."""
+    seen, points = set(), []
+    for r in ranked:
+        c = r.finding
+        if c.cve in seen or c.cvss is None or r.epss is None:
+            continue
+        seen.add(c.cve)
+        points.append({"x": r.epss, "y": c.cvss, "level": LEVEL[r.group], "label": f"{c.package or c.cve}", "tip": f"{c.cve} {c.package}, CVSS {c.cvss:g}, EPSS {chance(r.epss)}" + (", attacked" if r.kev else "")})
+    if not points:
+        return None
+    return {"type": "scatter", "title": "Danger against severity", "text": "Attackers use what is on the right. What is high up on the left sounds bad, but can wait.", "points": points[:400][::-1],
+            "key": [[LEVEL[g], WORD[g]] for g in WORD]}
 
 
 def _action(x: tuple[int, str, str, str, list[Ranked]]) -> dict:
