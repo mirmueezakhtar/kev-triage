@@ -13,6 +13,7 @@ from . import __version__
 from .feeds import FeedError, load
 from .findings import InputError, read
 from .rank import DAYS, NAMES, Ranked, actions, compare, rank, read_assets
+from .term import paint
 
 
 def row(r: Ranked) -> dict:
@@ -73,8 +74,21 @@ def html_report(ranked: list[Ranked], version: str) -> str:
             f'small{{color:#5c6672}}</style><h1>Patch plan</h1><p>{e(summary(ranked))}</p><p><small>KEV list {e(version)}, made on {date.today()}</small></p><table>{"".join(parts)}</table></html>')
 
 
+def _ui(argv: list[str]) -> int:
+    from .dashboard import APP, ACTIONS
+    from .webapp import serve
+    p = argparse.ArgumentParser(prog="kev-triage ui", description="Opens the dashboard in the browser.")
+    p.add_argument("--port", type=int, default=0, help="default: a free one")
+    p.add_argument("--no-browser", action="store_true", help="only print the address")
+    a = p.parse_args(argv)
+    return serve(APP, ACTIONS, a.port, not a.no_browser)
+
+
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="kev-triage", description="Which vulnerability first? Sorts scanner findings by what attackers really use.")
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["ui"]:
+        return _ui(argv[1:])
+    p = argparse.ArgumentParser(prog="kev-triage", description="Which vulnerability first? Sorts scanner findings by what attackers really use.", epilog="'kev-triage ui' opens the dashboard in the browser.")
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("files", nargs="+", help="result of Trivy, Grype (JSON), SARIF, or a CSV with CVE numbers")
     p.add_argument("--assets", metavar="FILE", help="CSV with the columns asset, exposure (internet, internal) and critical (yes)")
@@ -111,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.json:
         print(json.dumps([row(r) for r in ranked], indent=2, ensure_ascii=False))
     else:
-        print(text_report(ranked, a.limit))
+        print(paint(text_report(ranked, a.limit)))
         if not a.assets and ranked:
             print("\nTip: say with --assets which systems can be reached from the internet. Without it, all count as reachable.")
     return 1 if a.fail_on and any(r.group <= a.fail_on for r in ranked) else 0
