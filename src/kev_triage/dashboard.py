@@ -15,11 +15,11 @@ from .rank import DAYS, NAMES, Ranked, actions, chance, compare, rank, read_asse
 from .webapp import UserError, uploads
 
 APP = {
-    "name": "kev-triage", "colors": ["#2f7033", "#9fd89c", "#1c4720"], "icon": "target",
+    "name": "kev-triage", "colors": ["#2f7033", "#9fd89c", "#1c4720"], "icon": "target", "nav": "top",
     "about": "A scanner finds hundreds of vulnerabilities. This shows the few to fix first: those that attackers really use.",
     "foot": "Only CVE numbers are sent, to FIRST for the EPSS value. Names of your systems stay here.",
     "tabs": [
-        {"id": "plan", "icon": "plan", "title": "Patch plan", "looks": [["target", "On the CISA list of attacked vulnerabilities"], ["warn", "Used by ransomware groups"], ["pulse", "Chance of attacks in the next 30 days"], ["globe", "Reachable from the internet"]], "label": "Patch plan", "text": "Choose the result of your scanner.", "button": "Make patch plan", "example": True,
+        {"id": "plan", "form": "bar", "icon": "plan", "title": "Patch plan", "looks": [["target", "On the CISA list of attacked vulnerabilities"], ["warn", "Used by ransomware groups"], ["pulse", "Chance of attacks in the next 30 days"], ["globe", "Reachable from the internet"]], "label": "Patch plan", "text": "Choose the result of your scanner.", "button": "Make patch plan", "example": True,
          "fields": [{"name": "files", "type": "files", "many": True, "label": "Scan results", "hint": "Trivy or Grype as JSON, SARIF, or a CSV with CVE numbers"},
                     {"name": "assets", "type": "area", "rows": 5, "label": "Your systems", "hint": "Name, internet or internal, and yes if important. Stars are allowed", "value": "web-*,internet,yes\ndb-*,internal,yes\n*,internal,"}],
          "empty": ["What has to be fixed this week?", "Every finding is checked against the CISA list of attacked vulnerabilities and the EPSS forecast."]},
@@ -52,11 +52,11 @@ def _plan(findings: list[Finding], assets: list) -> dict:
     todo = actions(ranked)
     for g in NAMES:
         items = [_action(x) for x in todo if x[0] == g]
-        if items:
-            groups.append({"title": f"{WORD[g]}", "note": f"until {min(r.due for r in ranked if r.group == g)}, {len(items)} updates", "items": items})
+        due = min((r.due for r in ranked if r.group == g), default=None)
+        groups.append({"title": WORD[g], "level": LEVEL[g], "note": f"until {due}" if due else "", "items": items})
     title = f"{count[1]} to fix now" if count[1] else f"{count[2]} to fix this week" if count[2] else "Nothing urgent"
     return {"verdict": {"level": "bad" if count[1] else "warn" if count[2] else "good", "title": title, "text": cli.summary(ranked) + "".join(f" Note: {n}." for n in feeds.notes)},
-            "stats": [[count[g], WORD[g].lower()] for g in NAMES], "visual": _map(ranked), "groups": groups,
+            "stats": [[count[g], WORD[g].lower()] for g in NAMES], "view": "board", "visual": _map(ranked), "groups": groups,
             "downloads": [{"label": "Save plan to print", "name": "patch-plan.html", "text": cli.html_report(ranked, feeds.kev_version)}, {"label": "Save as CSV", "name": "findings.csv", "text": "\ufeff" + cli.csv_report(ranked)}]}
 
 
