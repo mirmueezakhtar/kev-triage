@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 (2026-12-23)
+
+- New design of the dashboard: a chart of severity against the chance of attacks
+- Filters, search, copy buttons, light and dark colors
+
 ## 1.1.0 (2026-12-23)
 
 - Dashboard in the browser: `kev-triage ui`
