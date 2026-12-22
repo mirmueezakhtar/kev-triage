@@ -1,0 +1,34 @@
+name: kev-triage
+description: Sorts scanner findings by what attackers really exploit
+branding: { icon: shield, color: green }
+inputs:
+  scan:
+    description: Result of the scanner
+    required: true
+  assets:
+    description: CSV with asset exposure and critical
+    default: ""
+  fail-on:
+    description: 1 for now, 2 for this week, 3 for this month, empty for never
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: "3.12"
+    - shell: bash
+      env:
+        SCAN: ${{ inputs.scan }}
+        ASSETS: ${{ inputs.assets }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        pip install -q "$GITHUB_ACTION_PATH"
+        args=("$SCAN")
+        [ -z "$ASSETS" ] || args+=(--assets "$ASSETS")
+        [ -z "$FAIL_ON" ] || args+=(--fail-on "$FAIL_ON")
+        code=0
+        kev-triage "${args[@]}" > "$RUNNER_TEMP/result.txt" || code=$?
+        cat "$RUNNER_TEMP/result.txt"
+        { echo '### kev-triage'; echo '~~~'; cat "$RUNNER_TEMP/result.txt"; echo '~~~'; } >> "$GITHUB_STEP_SUMMARY"
+        exit $code
