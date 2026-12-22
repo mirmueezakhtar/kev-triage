@@ -1,0 +1,9 @@
+asset,cve,package,version,fixed,cvss
+web-01,CVE-2021-44228,log4j-core,2.14.1,2.17.1,10.0
+web-01,CVE-2021-45105,log4j-core,2.14.1,2.17.1,5.9
+web-01,CVE-2023-44487,nginx,1.24.0,1.25.3,7.5
+web-02,CVE-2024-6387,openssh-server,9.6p1,9.8p1,8.1
+hr-app,CVE-2023-4863,libwebp,1.2.4,1.3.2,8.8
+hr-app,CVE-2019-10744,lodash,4.17.11,4.17.12,9.1
+db-01,CVE-2022-37434,zlib,1.2.11,1.2.13,9.8
+db-01,CVE-2023-38545,curl,7.88.0,8.4.0,9.8

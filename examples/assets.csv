@@ -1,0 +1,4 @@
+asset,exposure,critical
+web-*,internet,yes
+db-*,internal,yes
+*,internal,
