@@ -34,7 +34,16 @@ Every [release](https://github.com/mirmueezakhtar/kev-triage/releases) also has 
 kev-triage ui
 ```
 
-![The dashboard of kev-triage](docs/dashboard.png)
+![The dashboard of kev-triage](docs/demo.gif)
+
+<details>
+<summary>Dark colors and phone</summary>
+
+![Dark colors](docs/dark.png)
+
+<img src="docs/phone.png" width="300" alt="On a phone">
+
+</details>
 
 Choose the scan, say which systems are open to the internet and save the plan for printing. **Look up a CVE** tells you if something from the news is really attacked.
 

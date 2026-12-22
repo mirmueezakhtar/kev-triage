@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 (2026-12-23)
+
+- Board with four columns: now, this week, this month, later
+
 ## 1.2.0 (2026-12-23)
 
 - New design of the dashboard: a chart of severity against the chance of attacks
